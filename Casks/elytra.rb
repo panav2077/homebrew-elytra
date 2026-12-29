@@ -96,6 +96,11 @@ cask "elytra" do
 
   app "Elytra.app"
 
+  postflight do
+    system_command "/usr/bin/xattr",
+                   args: ["-dr", "com.apple.quarantine", "#{appdir}/Elytra.app"]
+  end
+
   caveats <<~EOS
     Elytra is distributed from a private GitHub repository.
     If the download fails, sign in with GitHub CLI or set HOMEBREW_GITHUB_API_TOKEN.
