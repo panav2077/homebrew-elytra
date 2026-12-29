@@ -1,23 +1,3 @@
-cask "elytra" do
-  version "0.1.0"
-  sha256 "45f32be8af2db629be44f6cf39cc74496d3f352a9603b1a9f34b43ddfce1bd37"
-
-  url "https://github.com/panav2077/Elytra/releases/download/v#{version}/Elytra-Mac.dmg",
-      using: ElytraGitHubReleaseDownloadStrategy
-  name "Elytra"
-  desc "College study app that turns notes and homework into lessons"
-  homepage "https://github.com/panav2077/Elytra"
-
-  depends_on arch: :arm64
-
-  app "Elytra.app"
-
-  caveats <<~EOS
-    Elytra is distributed from a private GitHub repository.
-    If the download fails, sign in with GitHub CLI or set HOMEBREW_GITHUB_API_TOKEN.
-  EOS
-end
-
 require "download_strategy"
 
 # Downloads the private GitHub release asset. Token lookup happens at download
@@ -58,7 +38,7 @@ class ElytraGitHubReleaseDownloadStrategy < CurlDownloadStrategy
     require "net/http"
     require "uri"
 
-    uri = URI("https://api.github.com/repos/panav2077/Elytra/releases/tags/v0.1.0")
+    uri = URI("https://api.github.com/repos/panav2077/Elytra/releases/tags/#{release_tag}")
     request = Net::HTTP::Get.new(uri)
     request["Accept"] = "application/vnd.github+json"
     token = github_token
@@ -76,9 +56,18 @@ class ElytraGitHubReleaseDownloadStrategy < CurlDownloadStrategy
     asset
   end
 
+  def release_tag
+    match = @release_url.match(%r{/releases/download/(v[^/]+)/})
+    raise CurlDownloadStrategyError, "Could not read the Elytra release tag." unless match
+
+    match[1]
+  end
+
   def github_token
-    ENV["HOMEBREW_GITHUB_API_TOKEN"].to_s.strip.then { |value| value.empty? ? nil : value } ||
-      gh_token
+    env_token = ENV["HOMEBREW_GITHUB_API_TOKEN"].to_s.strip
+    return env_token unless env_token.empty?
+
+    gh_token
   end
 
   def gh_token
@@ -87,4 +76,24 @@ class ElytraGitHubReleaseDownloadStrategy < CurlDownloadStrategy
   rescue StandardError
     nil
   end
+end
+
+cask "elytra" do
+  version "0.1.0"
+  sha256 "45f32be8af2db629be44f6cf39cc74496d3f352a9603b1a9f34b43ddfce1bd37"
+
+  url "https://github.com/panav2077/Elytra/releases/download/v#{version}/Elytra-Mac.dmg",
+      using: ElytraGitHubReleaseDownloadStrategy
+  name "Elytra"
+  desc "College study app that turns notes and homework into lessons"
+  homepage "https://github.com/panav2077/Elytra"
+
+  depends_on arch: :arm64
+
+  app "Elytra.app"
+
+  caveats <<~EOS
+    Elytra is distributed from a private GitHub repository.
+    If the download fails, sign in with GitHub CLI or set HOMEBREW_GITHUB_API_TOKEN.
+  EOS
 end
