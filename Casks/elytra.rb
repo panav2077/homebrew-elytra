@@ -83,8 +83,8 @@ class ElytraGitHubReleaseDownloadStrategy < CurlDownloadStrategy
 end
 
 cask "elytra" do
-  version "0.1.2"
-  sha256 "4baf4bd8abe7f594b8f9b4aa52db9d10b92628818e4f0ff77b949aa9ac8153f7"
+  version "0.1.3"
+  sha256 "c3693184979d32a6aad23e1ea510e06c419a7a7f77cedd766135e7d7c775dfd1"
 
   url "https://github.com/panav2077/Elytra/releases/download/v#{version}/Elytra-Mac.dmg",
       using: ElytraGitHubReleaseDownloadStrategy
