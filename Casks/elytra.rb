@@ -41,13 +41,16 @@ class ElytraGitHubReleaseDownloadStrategy < CurlDownloadStrategy
     uri = URI("https://api.github.com/repos/panav2077/Elytra/releases/tags/#{release_tag}")
     request = Net::HTTP::Get.new(uri)
     request["Accept"] = "application/vnd.github+json"
+    request["User-Agent"] = "Elytra-Homebrew"
     token = github_token
     request["Authorization"] = "Bearer #{token}" if token
 
     response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true) do |http|
       http.request(request)
     end
-    raise CurlDownloadStrategyError, "Could not read the Elytra GitHub release." unless response.is_a?(Net::HTTPSuccess)
+    unless response.is_a?(Net::HTTPSuccess)
+      raise CurlDownloadStrategyError, "Could not read the Elytra GitHub release (HTTP #{response.code})."
+    end
 
     release = JSON.parse(response.body)
     asset = release.fetch("assets").find { |item| item["name"] == "Elytra-Mac.dmg" }
@@ -71,7 +74,8 @@ class ElytraGitHubReleaseDownloadStrategy < CurlDownloadStrategy
   end
 
   def gh_token
-    token = `gh auth token 2>/dev/null`.strip
+    gh = ["/opt/homebrew/bin/gh", "/usr/local/bin/gh", "gh"].find { |path| path == "gh" || File.executable?(path) }
+    token = `#{gh} auth token 2>/dev/null`.strip
     token.empty? ? nil : token
   rescue StandardError
     nil
